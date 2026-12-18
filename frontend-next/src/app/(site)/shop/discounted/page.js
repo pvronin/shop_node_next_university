@@ -8,7 +8,7 @@ import DiscounterBanner from "@/components/DiscounterBanner";
 import ProductGridSkeleton from "@/components/ProductGridSkeleton";
 import { Suspense } from "react";
 
-const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || 'http://localhost:8000';
 
 export async function generateMetadata() {
     return {
