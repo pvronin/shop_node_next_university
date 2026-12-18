@@ -15,7 +15,7 @@ const MobileFilterDrawer = dynamic(
     }
 );
 
-const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || 'http://localhost:8000';
 
 // تابع آپدیت شده برای دریافت پارامترهای فیلتر
 async function getShopData(page, search = "", category = "", minPrice = "", maxPrice = "", minRating = "", ordering = "") {
