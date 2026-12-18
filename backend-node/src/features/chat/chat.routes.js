@@ -2,48 +2,52 @@ const express = require('express');
 const router = express.Router();
 const OpenAI = require("openai");
 
-// تنظیم کلاینت برای OpenRouter
-const openrouterClient = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY,
-  baseURL: "https://openrouter.ai/api/v1",
-});
-
 router.post('/', async (req, res) => {
-  try {
     const { userMessage } = req.body;
 
-    if (!userMessage) {
-      return res.status(400).json({
-        success: false,
-        error: "پیام نمی‌تواند خالی باشد"
-      });
+    if (typeof userMessage !== 'string' || !userMessage.trim()) {
+        return res.status(400).json({
+            success: false,
+            error: "پیام نمی‌تواند خالی باشد"
+        });
     }
 
-    console.log("📨 Received message:", userMessage);
+    // چت هوش مصنوعی تنها بخش پروژه است که به سرویس خارجی نیاز دارد.
+    // نبودن کلید نباید مانع روشن شدن سایر بخش‌های فروشگاه شود.
+    if (!process.env.OPENROUTER_API_KEY) {
+        return res.status(503).json({
+            success: false,
+            error: "سرویس چت در این اجرا تنظیم نشده است. سایر بخش‌های فروشگاه مستقل از این سرویس کار می‌کنند."
+        });
+    }
 
-    const completion = await openrouterClient.chat.completions.create({
-      model: "nvidia/nemotron-3-ultra-550b-a55b:free",
-      messages: [{ role: "user", content: userMessage }],
-      max_tokens: 1000,
-      temperature: 0.7,
-    });
+    try {
+        const openrouterClient = new OpenAI({
+            apiKey: process.env.OPENROUTER_API_KEY,
+            baseURL: "https://openrouter.ai/api/v1"
+        });
 
-    const assistantMessage = completion.choices[0]?.message?.content || "پاسخی دریافت نشد";
+        const completion = await openrouterClient.chat.completions.create({
+            model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+            messages: [{ role: "user", content: userMessage.trim() }],
+            max_tokens: 1000,
+            temperature: 0.7
+        });
 
-    console.log("🤖 Assistant reply:", assistantMessage);
+        const assistantMessage =
+            completion.choices[0]?.message?.content || "پاسخی دریافت نشد";
 
-    res.json({
-      success: true,
-      reply: assistantMessage
-    });
-
-  } catch (error) {
-    console.error("❌ OpenRouter API Error:", error);
-    res.status(500).json({
-      success: false,
-      error: error.message || "مشکلی در پردازش درخواست وجود دارد."
-    });
-  }
+        return res.json({
+            success: true,
+            reply: assistantMessage
+        });
+    } catch (error) {
+        console.error("OpenRouter API error:", error.message);
+        return res.status(502).json({
+            success: false,
+            error: "ارتباط با سرویس چت برقرار نشد."
+        });
+    }
 });
 
 module.exports = router;
