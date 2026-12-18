@@ -378,23 +378,17 @@ const updateAddress = async (req, res) => {
 const deleteAddress = async (req, res) => {
     try {
         const { id: userId } = req.user;
-        const { addressId } = req.params;
+        const addressIdInt = Number.parseInt(req.params.addressId, 10);
 
-        const addressIdInt = parseInt(addressId);
-
-        if (isNaN(addressIdInt)) {
+        if (!Number.isInteger(addressIdInt) || addressIdInt <= 0) {
             return res.status(400).json({
                 success: false,
                 message: 'شناسه آدرس معتبر نیست'
             });
         }
 
-        // بررسی وجود آدرس و مالکیت
         const address = await prisma.addresses.findFirst({
-            where: {
-                id: addressIdInt,
-                user_id: userId
-            }
+            where: { id: addressIdInt, user_id: userId }
         });
 
         if (!address) {
@@ -404,73 +398,81 @@ const deleteAddress = async (req, res) => {
             });
         }
 
-        // چک کردن تعداد آدرس‌های کاربر
         const addressesCount = await prisma.addresses.count({
             where: { user_id: userId }
         });
 
-        if (addressesCount === 1) {
+        if (addressesCount <= 1) {
             return res.status(400).json({
                 success: false,
                 message: 'شما فقط یک آدرس دارید. برای حذف آن ابتدا یک آدرس دیگر اضافه کنید'
             });
         }
 
-        // اگر آدرس پیش‌فرض در حال حذف است
-        if (address.is_default) {
-            // پیدا کردن یک آدرس دیگر برای تبدیل به پیش‌فرض
-            const anotherAddress = await prisma.addresses.findFirst({
-                where: {
-                    user_id: userId,
-                    id: { not: addressIdInt }
-                }
-            });
+        const updatedAddresses = await prisma.$transaction(async (tx) => {
+            if (address.is_default) {
+                const nextDefault = await tx.addresses.findFirst({
+                    where: {
+                        user_id: userId,
+                        id: { not: addressIdInt }
+                    },
+                    orderBy: { created_at: 'desc' }
+                });
 
-            if (anotherAddress) {
-                await prisma.addresses.update({
-                    where: { id: anotherAddress.id },
+                if (!nextDefault) {
+                    throw new Error('آدرس جایگزین برای پیش‌فرض پیدا نشد');
+                }
+
+                // ابتدا پیش‌فرض فعلی را غیرفعال می‌کنیم تا محدودیت یکتایی نقض نشود.
+                await tx.addresses.update({
+                    where: { id: addressIdInt },
+                    data: { is_default: false }
+                });
+
+                await tx.addresses.update({
+                    where: { id: nextDefault.id },
                     data: { is_default: true }
                 });
             }
-        }
 
-        // حذف آدرس
-        await prisma.addresses.delete({
-            where: { id: addressIdInt }
+            await tx.addresses.delete({
+                where: { id: addressIdInt }
+            });
+
+            return tx.addresses.findMany({
+                where: { user_id: userId },
+                orderBy: [
+                    { is_default: 'desc' },
+                    { created_at: 'desc' }
+                ],
+                select: {
+                    id: true,
+                    label: true,
+                    province: true,
+                    city: true,
+                    postal_code: true,
+                    address_line: true,
+                    is_default: true,
+                    created_at: true,
+                    updated_at: true
+                }
+            });
         });
 
-        // دریافت لیست به‌روز شده آدرس‌ها
-        const updatedAddresses = await prisma.addresses.findMany({
-            where: { user_id: userId },
-            orderBy: { is_default: 'desc' }
-        });
-
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: 'آدرس با موفقیت حذف شد',
             addresses: updatedAddresses,
             count: updatedAddresses.length
         });
-
     } catch (error) {
         console.error('Delete address error:', error);
-
-        // خطای مربوط به foreign key
-        if (error.code === 'P2003') {
-            return res.status(400).json({
-                success: false,
-                message: 'این آدرس در حال استفاده است (مثلاً در سفارش‌ها). ابتدا وابستگی‌ها را حذف کنید'
-            });
-        }
-
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: 'خطا در حذف آدرس',
-            error: error.message
+            message: 'خطا در حذف آدرس'
         });
     }
 };
-
 // تنظیم آدرس به عنوان پیش‌فرض
 const setDefaultAddress = async (req, res) => {
     try {
