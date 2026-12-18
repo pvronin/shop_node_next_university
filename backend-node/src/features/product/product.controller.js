@@ -341,20 +341,20 @@ const getCategories = async (req, res) => {
 // دریافت محصولات مرتبط (بر اساس دسته‌بندی)
 const getRelatedProducts = async (req, res) => {
     try {
-        const productId = parseInt(req.params.id);
-        const limit = parseInt(req.query.limit) || 4;
+        const productId = Number.parseInt(req.params.id, 10);
+        const requestedLimit = Number.parseInt(req.query.limit, 10) || 4;
+        const limit = Math.min(12, Math.max(1, requestedLimit));
 
-        if (isNaN(productId)) {
+        if (!Number.isInteger(productId) || productId <= 0) {
             return res.status(400).json({
                 success: false,
                 message: 'شناسه محصول معتبر نیست'
             });
         }
 
-        // پیدا کردن محصول اصلی
         const product = await prisma.products.findUnique({
             where: { id: productId },
-            select: { category_id: true }
+            select: { category_relation_id: true }
         });
 
         if (!product) {
@@ -364,12 +364,10 @@ const getRelatedProducts = async (req, res) => {
             });
         }
 
-        // پیدا کردن محصولات مرتبط در همان دسته
         const relatedProducts = await prisma.products.findMany({
             where: {
-                category_id: product.category_id,
-                id: { not: productId },
-                status: 'active'
+                category_relation_id: product.category_relation_id,
+                id: { not: productId }
             },
             include: {
                 discounts: {
@@ -378,40 +376,38 @@ const getRelatedProducts = async (req, res) => {
                         start_date: { lte: new Date() },
                         end_date: { gte: new Date() }
                     },
-                    take: 1
+                    take: 1,
+                    orderBy: { percent: 'desc' }
                 }
             },
             take: limit,
-            orderBy: { created_at: 'desc' }
+            orderBy: { id: 'desc' }
         });
 
-        // پردازش محصولات مرتبط
-        const processedRelated = relatedProducts.map(p => {
-            let discountedPrice = null;
-            let discountPercent = null;
+        const processedRelated = relatedProducts.map((item) => {
+            const activeDiscount = item.discounts[0];
+            const discountPercent = activeDiscount?.percent ?? null;
+            const price = Number(item.price);
+            const discountedPrice = discountPercent === null
+                ? price
+                : Math.round(price - price * (discountPercent / 100));
+            const { discounts, ...productData } = item;
 
-            if (p.discounts?.length > 0) {
-                discountPercent = p.discounts[0].percent;
-                const discountAmount = Number(p.price) * (discountPercent / 100);
-                discountedPrice = Math.round(Number(p.price) - discountAmount);
-            }
-
-            const { discounts, ...productData } = p;
             return {
                 ...productData,
-                price: Number(p.price),
+                price,
                 discounted_price: discountedPrice,
                 discount_percent: discountPercent
             };
         });
 
-        res.json({
+        return res.json({
             success: true,
             products: processedRelated
         });
     } catch (error) {
         console.error('Get related products error:', error);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: 'خطا در دریافت محصولات مرتبط'
         });
