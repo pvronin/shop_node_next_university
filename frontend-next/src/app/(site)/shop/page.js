@@ -29,15 +29,26 @@ async function getShopData(page, search = "", category = "", minPrice = "", maxP
         ...(ordering && { ordering }),
     }).toString();
 
-    const res = await fetch(`${apiUrl}/api/products/?${query}`, {
-        next: {
-            revalidate: 60
+    try {
+        const res = await fetch(`${apiUrl}/api/products/?${query}`, {
+            next: { revalidate: 60 }
+        });
+
+        if (!res.ok) {
+            return {
+                products: [],
+                pagination: { totalcount: 0, page, limit: 12, totalPages: 0 }
+            };
         }
-    });
 
-    if (!res.ok) return { results: [], count: 0 };
-
-    return res.json();
+        return await res.json();
+    } catch (error) {
+        console.error("Get shop data error:", error);
+        return {
+            products: [],
+            pagination: { totalcount: 0, page, limit: 12, totalPages: 0 }
+        };
+    }
 }
 
 export async function generateMetadata({ searchParams }) {
