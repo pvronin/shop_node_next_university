@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 
 
-const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || "http://localhost:8000";
 
 
 
@@ -93,7 +93,11 @@ export function AuthProvider({ children }) {
 
             const { token } = await res.json();
 
-            Cookies.set("access_token", token, { expires: 1, secure: true, sameSite: "lax" });
+            Cookies.set("access_token", token, {
+                expires: 1,
+                secure: window.location.protocol === "https:",
+                sameSite: "lax"
+            });
 
 
             // مهم: بعد از لاگین موفق، اطلاعات کاربر رو از /me بگیر
