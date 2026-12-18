@@ -7,7 +7,7 @@ import { BiBot } from 'react-icons/bi';
 import { FaUser } from 'react-icons/fa';
 
 export default function ChatPage() {
-    const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+    const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || 'http://localhost:8000';
     const [message, setMessage] = useState('');
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(false);
