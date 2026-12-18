@@ -7,6 +7,7 @@ import CompareIcon from "./CompareIcon";
 import Image from "next/image";
 import { memo } from "react";
 import AddToFavoriteBtn from "./AddToFavoriteBtn";
+import ProductImage from "./ProductImage";
 
 const RatingStars = dynamic(() => import("./RatingStars"), {
     ssr: true, // SSR فعال باشه برای SEO
@@ -59,7 +60,7 @@ const ProductCard = ({ item }) => {
                         loading="lazy"
                     /> */}
 
-                    <img
+                    <ProductImage
                         src={item.thumbnail || "/images/products/placeholder.svg"}
                         onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/products/placeholder.svg"; }}
                         alt={item.title}
