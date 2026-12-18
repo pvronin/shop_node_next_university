@@ -10,7 +10,8 @@ const CartItem = memo(function CartItem({ item, addToCart, removeFromCart, decre
             {/* تصویر */}
             <div className="w-20 md:w-25 bg-gray-50 rounded-2xl flex-shrink-0 p-1 md:p-2 relative h-20 md:h-25">
                 {/* <Image
-                    src={item.thumbnail}
+                    src={item.thumbnail || "/images/products/placeholder.svg"}
+                    onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/products/placeholder.svg"; }}
                     alt={item.title}
                     fill
                     className="object-contain"
