@@ -23,7 +23,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 
-const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || 'http://localhost:8000';
 
 export default function DashboardPage() {
     // اصلاح باگ تداخل: تغییر نام استیت محلی از user به profile برای جلوگیری از تداخل با useAuth
