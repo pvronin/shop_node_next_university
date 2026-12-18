@@ -3,6 +3,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || "http://localhost:8000";
+
 export default function SearchBar() {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -48,7 +50,7 @@ export default function SearchBar() {
             if (term.length > 2) {
                 try {
                     const res = await fetch(
-                        `http://127.0.0.1:8000/api/products/?search=${term}&limit=${isMobile ? 4 : 8}`,
+                        `${apiUrl}/api/products/?search=${encodeURIComponent(term.trim())}&limit=${isMobile ? 4 : 8}`,
                         { signal: abortController.signal }
                     );
                     const data = await res.json();
