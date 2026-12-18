@@ -124,7 +124,8 @@ export default function SearchBar() {
                             className="flex items-center gap-2 md:gap-3 p-2 md:p-3 hover:bg-gray-100 border-b border-blue-50 last:border-0 transition-colors line-clamp-1"
                         >
                             <img
-                                src={product.thumbnail || "/altproduct.jpg"}
+                                src={product.thumbnail || "/images/products/placeholder.svg"}
+                                onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/products/placeholder.svg"; }}
                                 alt={product.title}
                                 className="w-10 h-10 md:w-14 md:h-14 object-cover rounded-lg shadow-sm flex-shrink-0"
                             />
