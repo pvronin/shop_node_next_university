@@ -8,7 +8,7 @@ import { FiMapPin, FiTag, FiMap, FiNavigation, FiMail, FiSave, FiArrowRight, FiT
 import { RiMapPinLine } from "react-icons/ri";
 import { toast } from "sonner";
 
-const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || 'http://localhost:8000';
 
 export default function EditAddress() {
     const router = useRouter();
