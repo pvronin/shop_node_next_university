@@ -6,7 +6,7 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 import GetPasswordStrength from "@/utils/GetPasswordStrength";
 import { toast } from "sonner";
 
-const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || 'http://localhost:8000';
 
 export default function RegisterPage() {
     const [formData, setFormData] = useState({
