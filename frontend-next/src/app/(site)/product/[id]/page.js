@@ -105,10 +105,10 @@ export default async function ProductDetailPage({ params }) {
                                 <div className="font-mono text-sm">{meta.barcode || '1255669555958'}</div>
                             </div>
                         </div>
-                        {meta.Code && (
+                        {meta.qrCode && (
                             <div className="text-center">
                                 <div className="text-xs text-gray-500 mb-1">اسکن کنید</div>
-                                <Image src={meta.Code} alt="QR Code" height={64} width={64} />
+                                <Image src={meta.qrCode} alt="QR Code" height={64} width={64} />
                             </div>
                         )}
                     </div>
