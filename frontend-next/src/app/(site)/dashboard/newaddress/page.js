@@ -7,7 +7,7 @@ import axios from "axios";
 import { FiMapPin, FiTag, FiMap, FiNavigation, FiMail, FiStar, FiArrowRight, FiSave } from "react-icons/fi";
 import { RiMapPinLine } from "react-icons/ri";
 
-const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API;
+const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API || 'http://localhost:8000';
 
 export default function NewAddress() {
     const router = useRouter();
