@@ -76,7 +76,8 @@ export default async function ProductDetailPage({ params }) {
                             <AddToFavoriteBtn product={product} />
                         </div>
                         {/* <Image
-                            src={product.thumbnail || "/img/altproduct.jpg"}
+                            src={product.thumbnail || "/images/products/placeholder.svg"}
+                            onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/products/placeholder.svg"; }}
                             alt={product.title}
                             fill
                             className="object-contain hover:scale-105 transition-transform duration-300"
