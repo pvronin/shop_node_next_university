@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <rect width="640" height="640" rx="32" fill="#f3f4f6"/>
+  <rect x="190" y="150" width="260" height="230" rx="18" fill="none" stroke="#9ca3af" stroke-width="14"/>
+  <circle cx="270" cy="225" r="28" fill="#9ca3af"/>
+  <path d="M210 350l78-80 55 54 42-38 45 64" fill="none" stroke="#9ca3af" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="320" y="450" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" fill="#6b7280">تصویر محصول</text>
+</svg>

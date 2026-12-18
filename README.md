@@ -1,125 +1,84 @@
-**فرانت‌اند:** Next.js
-**بک‌اند:** Node.js
-**دیتابیس:** PostgreSQL
+# نکست شاپ — نسخه دانشگاهی
 
-**ویژگی‌های سایت:**
+این مخزن نسخه‌ای ساده و قابل اجرا از پروژه فروشگاهی است. هدف، حفظ امکانات فعلی، اصلاح خطاهای مهم و قابل فهم ماندن کد برای ارائه دانشگاهی است؛ قابلیت فروشگاهی جدیدی به پروژه اضافه نشده است.
 
-- کروسل‌های روان در صفحه اصلی
-- دیدن محصولات
-- اضافه کردن به سبد خرید در لوکال استوریج
-- سبد خرید
-- صفحه محصول
-- کامنت‌های محصول
-- ایجاد کامنت برای محصول با امتیاز دهی
-- اضافه کردن محصول به علاقه‌مندی‌ها در لوکال استوریج
-- ثبت نام و ورود
-- اعتبار سنجی‌های مختلف در ثبت نام و لاگین با UI‌های مناسب هم در بک‌اند هم فرانت
-- اتصال به چت‌بات‌های هوش مصنوعی (فعلاً چت‌بات رایگان)
-- داشبورد کاربر
-- ایجاد آدرس‌های مختلف
-- ویرایش آدرس
-- تغییر آدرس پیش‌فرض
-- حذف آدرس
-- تغییر رمز عبور
-- صفحه محصول
-- صفحه محصولات با فیلترهای مختلف
-  - فیلترها: قیمت، امتیاز، دسته‌بندی
-- ترتیب نمایش: پیش‌فرض (جدیدترین)، قیمت کم به زیاد، قیمت زیاد به کم، محبوب‌ترین (بر اساس امتیاز)
-- سرچ محصول از طریق سرچ بار و نمایش محصولات به صورت لایو
-- پیجینیشن محصولات
-- ویرایش اطلاعات کاربری
-- تایید ایمیل
-- ملاحظه و رعایت نقاط قوت و ویژگی‌های Next.js برای سئو صفحات
-- شناخت اعتبار سنجی کاربر با JS Cookie
+## فناوری‌ها
 
-**پکیج‌ها و کتابخانه‌های استفاده شده:**
+- رابط کاربری: Next.js و React
+- بک‌اند: Node.js و Express
+- پایگاه داده: PostgreSQL
+- ارتباط با دیتابیس: Prisma
 
-- lottie-react
-- openai
-- react-icons
-- sonner
-- swiper
-- zustand
-- framer-motion
-- js-cookie
+## ساختار
 
--------------------------------------------------------------------------------------
-English
+- `frontend-next`: صفحات و کامپوننت‌های سایت
+- `backend-node`: API و منطق سمت سرور
+- `database/shop_node_next.sql`: خروجی دیتابیس نمونه پروژه
+- `database/product-image-sources.json`: آدرس اصلی تصاویر محصولات برای دریافت یک‌باره
+- `scripts/download-product-images.mjs`: دانلود تصاویر و ذخیره آن‌ها به‌صورت محلی
 
-Frontend: Next.js
-Backend: Node.js
-Database: PostgreSQL
+## راه‌اندازی
 
-Website Features:
+### ۱. ساخت دیتابیس
 
-Smooth carousels on the homepage
+در PostgreSQL یک دیتابیس با نام `shop_node_next` بساز و فایل زیر را روی آن اجرا کن:
 
-Product browsing
+```bash
+psql -U postgres -d shop_node_next -f database/shop_node_next.sql
+```
 
-Add to cart (stored in localStorage)
+یا فایل SQL را از طریق pgAdmin روی دیتابیس اجرا کن.
 
-Shopping cart page
+### ۲. تنظیم بک‌اند
 
-Product detail page
+از فایل نمونه کپی بگیر و اطلاعات اتصال PostgreSQL و کلید JWT را وارد کن:
 
-Product comments
+```bash
+cd backend-node
+copy .env.example .env
+npm install
+npm run dev
+```
 
-Create comments with rating for products
+سرور بک‌اند به‌صورت پیش‌فرض روی پورت 8000 اجرا می‌شود.
 
-Add products to wishlist (stored in localStorage)
+### ۳. تنظیم فرانت‌اند
 
-Registration and login
+در یک ترمینال دیگر:
 
-Comprehensive validation for registration and login with proper UI feedback (both frontend and backend)
+```bash
+cd frontend-next
+copy .env.example .env.local
+npm install
+npm run dev
+```
 
-Integration with AI chatbots (currently using free chatbot)
+سایت به‌صورت پیش‌فرض در `http://localhost:3000` باز می‌شود.
 
-User dashboard
+## تصاویر محصولات و اجرای بدون CDN
 
-Create multiple addresses
+خروجی دیتابیس مسیر تصاویر را به مسیرهای محلی مثل `/images/products/177.webp` تغییر می‌دهد. برای دریافت فایل‌های اصلی، از ریشه مخزن اجرا کن:
 
-Edit addresses
+```bash
+node scripts/download-product-images.mjs
+```
 
-Change default address
+این مرحله فقط یک بار و در زمانی لازم است که میزبان منبع تصاویر در دسترس باشد. پس از دانلود، فایل‌ها داخل `frontend-next/public/images` ذخیره می‌شوند و برای نمایش در اجرای عادی سایت به CDN نیاز نیست. تا قبل از دانلود تصاویر، سایت از تصویر جایگزین محلی استفاده می‌کند.
 
-Delete addresses
+## وابستگی خارجی باقی‌مانده
 
-Change password
+چت هوش مصنوعی فعلی از OpenRouter استفاده می‌کند. این بخش برای پاسخ‌گویی به اینترنت و `OPENROUTER_API_KEY` نیاز دارد؛ در صورت تنظیم نبودن کلید، سایر بخش‌های سایت همچنان اجرا می‌شوند و API چت پیام کنترل‌شده برمی‌گرداند.
 
-Product page
+محصولات، دسته‌بندی‌ها، نظرات، تخفیف‌ها، کاربران و آدرس‌ها از PostgreSQL محلی خوانده می‌شوند.
 
-Product listing page with various filters
+## اجرای تست‌ها
 
-Filters: price, rating, category (most filtering logic is handled on the backend; products were pre-downloaded from APIs, so they lack additional filter-specific attributes)
+در فرانت‌اند:
 
-Sort options: default (newest), price low to high, price high to low, most popular (based on rating)
+```bash
+cd frontend-next
+npm run lint
+npx cypress open
+```
 
-Live product search via search bar
-
-Pagination for products
-
-Edit user profile information
-
-Email verification
-
-Consideration and implementation of Next.js strengths and best practices for SEO
-
-User authentication handled via JS cookies
-
-Packages & Libraries Used:
-
-lottie-react
-
-openai
-
-react-icons
-
-sonner
-
-swiper
-
-zustand
-
-framer-motion
-
-js-cookie
+تست‌های موجود Cypress در پوشه `frontend-next/cypress/e2e` قرار دارند.

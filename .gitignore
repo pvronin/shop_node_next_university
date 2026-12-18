@@ -1,0 +1,24 @@
+# Dependencies
+**/node_modules/
+**/.pnp
+**/.pnp.*
+
+# Next.js
+**/.next/
+**/out/
+**/build/
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Logs and coverage
+*.log
+coverage/
+.nyc_output/
+
+# Local downloads and editor files
+.DS_Store
+.vscode/
