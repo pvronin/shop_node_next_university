@@ -8,11 +8,6 @@
 **/out/
 **/build/
 
-# Environment files
-.env
-.env.*
-!**/.env.example
-!.env.local.example
 
 # Logs and coverage
 *.log
