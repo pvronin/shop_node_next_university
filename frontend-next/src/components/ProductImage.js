@@ -1,18 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function ProductImage({ src, alt, className }) {
-  const [imageSrc, setImageSrc] = useState(src);
-  const [failed, setFailed] = useState(false);
+const FALLBACK_IMAGE = "/images/products/placeholder.svg";
+
+export default function ProductImage({ src, alt, className, title, loading = "lazy" }) {
+  const [imageSrc, setImageSrc] = useState(src || FALLBACK_IMAGE);
+
+  useEffect(() => {
+    setImageSrc(src || FALLBACK_IMAGE);
+  }, [src]);
+
+  const handleError = () => {
+    setImageSrc((currentSrc) =>
+      currentSrc === FALLBACK_IMAGE ? currentSrc : FALLBACK_IMAGE
+    );
+  };
 
   return (
     <img
-      src={failed ? "/images/placeholder.png" : imageSrc}
+      src={imageSrc}
       alt={alt || ""}
+      title={title}
       className={className}
-      loading="lazy"
-      onError={() => setFailed(true)}
+      loading={loading}
+      onError={handleError}
     />
   );
 }
