@@ -2,9 +2,7 @@
 import Link from "next/link";
 import AddToCartButton from "./AddToCartButton";
 import dynamic from "next/dynamic";
-import HeartIcon from "./HeartIcon";
 import CompareIcon from "./CompareIcon";
-import Image from "next/image";
 import { memo } from "react";
 import AddToFavoriteBtn from "./AddToFavoriteBtn";
 import ProductImage from "./ProductImage";
