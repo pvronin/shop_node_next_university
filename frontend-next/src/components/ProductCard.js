@@ -62,7 +62,6 @@ const ProductCard = ({ item }) => {
 
                     <ProductImage
                         src={item.thumbnail || "/images/products/placeholder.svg"}
-                        onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/products/placeholder.svg"; }}
                         alt={item.title}
                         loading="lazy"
                         className="h-full w-full object-contain transition-all duration-500"
