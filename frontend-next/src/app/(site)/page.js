@@ -5,7 +5,6 @@ import AnimationLottieShop from "@/components/AnimationLottieShop";
 import ProductsSectionSlider from "@/components/ProductsSectionSlider";
 import discount_banner2 from "@/assets/img/discount_banner2.png";
 import GetProducts from "@/utils/GetProducts";
-import Toustcomponent from "@/components/Toustcomponent";
 import MotionWrapper from "@/components/MotionWrapper";
 
 const LazyProductsSection = dynamic(
@@ -37,7 +36,6 @@ export default async function HomePage() {
 
     return (
         <div>
-            <Toustcomponent />
 
 
             <section className="min-h-screen relative flex flex-col-reverse md:flex-row items-center gap-10 -mt-10 text-white pb-22 px-6 md:p-24 text-center overflow-hidden">
